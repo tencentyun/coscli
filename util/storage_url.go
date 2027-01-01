@@ -184,7 +184,7 @@ func getCosUrl(bucket string, object string) string {
 
 // FormatUploadPath 格式化上传操作cos路径及local路径
 func FormatUploadPath(fileUrl StorageUrl, cosUrl StorageUrl, fo *FileOperations) error {
-	localPath := fileUrl.ToString()
+	localPath := filepath.FromSlash(fileUrl.ToString())
 	if localPath == "" {
 		return fmt.Errorf("localPath is empty")
 	}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/tencentyun/cos-go-sdk-v5"
@@ -223,7 +224,7 @@ func TestFormatUploadPath(t *testing.T) {
 	})
 
 	t.Run("localPath 是目录但未指定 --recursive 时返回错误", func(t *testing.T) {
-		fileUrl := &FileUrl{urlStr: "/tmp"}
+		fileUrl := &FileUrl{urlStr: t.TempDir()}
 		cosUrl := &CosUrl{Bucket: "my-bucket", Object: "prefix/"}
 		fo := &FileOperations{Operation: Operation{Recursive: false}}
 		err := FormatUploadPath(fileUrl, cosUrl, fo)
@@ -233,13 +234,12 @@ func TestFormatUploadPath(t *testing.T) {
 	})
 
 	t.Run("localPath 是文件且 cosPath 以 / 结尾时拼接文件名", func(t *testing.T) {
-		tmpFile := "/tmp/coscli-test-upload-file.txt"
+		tmpFile := filepath.Join(t.TempDir(), "coscli-test-upload-file.txt")
 		f, err := os.Create(tmpFile)
 		if err != nil {
 			t.Fatalf("创建临时文件失败: %v", err)
 		}
 		f.Close()
-		defer os.Remove(tmpFile)
 
 		fileUrl := &FileUrl{urlStr: tmpFile}
 		cosUrl := &CosUrl{Bucket: "my-bucket", Object: "prefix/"}
